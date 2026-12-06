@@ -4,12 +4,6 @@ Sistema web de **controle de estoque para pequenos comércios**, desenvolvido pa
 
 O sistema cadastra produtos e categorias, registra entradas e saídas, impede estoque negativo, avisa quando um produto chega ao estoque mínimo e guarda o histórico de quem movimentou o quê e quando.
 
-| | |
-|---|---|
-| **Sistema publicado** | [https://SEU_USUARIO.pythonanywhere.com](https://SEU_USUARIO.pythonanywhere.com) |
-| **Usuário de demonstração** | `demo@estoquefacil.com`, senha `demo123` |
-| **Vídeo de demonstração** | [link do vídeo] |
-| **Autor(a)** | [seu nome], RGM [seu RGM] |
 
 ![Painel do sistema](docs/telas/01-painel.jpg)
 
@@ -28,48 +22,9 @@ Mais telas em [`docs/telas`](docs/telas): login, produtos, detalhe do produto, s
 
 ## Tecnologias
 
-Python 3 · Flask 3 · SQLAlchemy 2 · Flask-Login · MySQL 8 / SQLite · HTML5 · CSS3 · JavaScript · pytest
+Python 3 · Flask 3  · Flask-Login · MySQL 8 / SQLite · HTML5 · CSS3 · JavaScript 
 
 Arquitetura **MVC**: `app/models` (Model), `app/templates` e `app/static` (View), `app/controllers` (Controller) e `app/services` (regras de negócio).
-
-## Como rodar no seu computador
-
-Pré-requisito: [Python 3.10 ou mais novo](https://www.python.org/downloads/).
-
-**Jeito mais fácil (Windows):** dê dois cliques em `INICIAR.bat`. Ele prepara tudo, abre o navegador em http://localhost:5000 e já cria o login de teste `demo@estoquefacil.com` / `demo123`. Deixe a janela preta aberta enquanto usa o sistema e feche-a para desligar.
-
-**Passo a passo manual:**
-
-```bash
-# 1. Entre na pasta do projeto
-cd estoque-facil
-
-# 2. Crie e ative um ambiente virtual
-python -m venv .venv
-# Windows:
-.venv\Scripts\activate
-# Linux/Mac:
-source .venv/bin/activate
-
-# 3. Instale as dependências
-pip install -r requirements.txt
-
-# 4. (Opcional) Popule com dados de demonstração
-flask --app run popular-banco
-
-# 5. Rode o sistema
-python run.py
-```
-
-Abra http://127.0.0.1:5000 no navegador.
-
-## Como rodar os testes
-
-```bash
-pytest --cov=app
-```
-
-Resultado atual: **69 testes aprovados, 94% de cobertura de código.**
 
 ## Documentação
 
