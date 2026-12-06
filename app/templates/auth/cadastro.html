@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf %}
+{% block titulo %}Criar conta{% endblock %}
+{% block classe_conteudo %}centralizado{% endblock %}
+{% block conteudo %}
+<section class="cartao cartao-auth">
+  <h1>Criar conta</h1>
+  <p class="subtitulo">Preencha os dados para acessar o sistema</p>
+  <form method="post" novalidate data-validar>
+    {{ csrf() }}
+    <label for="nome">Nome completo</label>
+    <input type="text" id="nome" name="nome" value="{{ dados.get('nome', '') }}" required minlength="3" maxlength="100">
+    <label for="email">E-mail</label>
+    <input type="email" id="email" name="email" value="{{ dados.get('email', '') }}" required maxlength="120">
+    <label for="senha">Senha <small>(mínimo 6 caracteres)</small></label>
+    <input type="password" id="senha" name="senha" required minlength="6" autocomplete="new-password">
+    <label for="confirmacao">Confirme a senha</label>
+    <input type="password" id="confirmacao" name="confirmacao" required minlength="6" data-igual-a="senha" autocomplete="new-password">
+    <button type="submit" class="botao botao-primario botao-bloco">Criar conta</button>
+  </form>
+  <p class="rodape-cartao">Já tem conta? <a href="{{ url_for('auth.login') }}">Entrar</a></p>
+</section>
+{% endblock %}

@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% from "_macros.html" import botao_excluir %}
+{% block titulo %}{{ produto.nome }}{% endblock %}
+{% block conteudo %}
+<div class="cabecalho-pagina">
+  <div>
+    <a href="{{ url_for('produtos.listar') }}" class="voltar">← Produtos</a>
+    <h1>{{ produto.nome }}</h1>
+  </div>
+  <div class="acoes">
+    <a class="botao botao-primario" href="{{ url_for('movimentacoes.nova', produto_id=produto.id, tipo='ENTRADA') }}">+ Entrada</a>
+    <a class="botao botao-secundario" href="{{ url_for('movimentacoes.nova', produto_id=produto.id, tipo='SAIDA') }}">− Saída</a>
+    <a class="botao botao-secundario" href="{{ url_for('produtos.editar', produto_id=produto.id) }}">Editar</a>
+    {{ botao_excluir(url_for('produtos.excluir', produto_id=produto.id), 'Excluir o produto "' ~ produto.nome ~ '"?') }}
+  </div>
+</div>
+
+<section class="indicadores">
+  <div class="indicador {{ 'indicador-alerta' if produto.estoque_baixo }}"><span class="rotulo">Em estoque</span><strong>{{ produto.quantidade }}</strong></div>
+  <div class="indicador"><span class="rotulo">Estoque mínimo</span><strong>{{ produto.estoque_minimo }}</strong></div>
+  <div class="indicador"><span class="rotulo">Preço</span><strong>{{ produto.preco | moeda }}</strong></div>
+  <div class="indicador"><span class="rotulo">Valor em estoque</span><strong>{{ produto.valor_em_estoque | moeda }}</strong></div>
+</section>
+
+<section class="cartao">
+  <dl class="detalhes">
+    <dt>Código</dt><dd><code>{{ produto.codigo }}</code></dd>
+    <dt>Categoria</dt><dd>{{ produto.categoria.nome }}</dd>
+    <dt>Descrição</dt><dd>{{ produto.descricao or '-' }}</dd>
+    <dt>Cadastrado em</dt><dd>{{ produto.criado_em | data_hora }}</dd>
+    <dt>Atualizado em</dt><dd>{{ produto.atualizado_em | data_hora }}</dd>
+  </dl>
+</section>
+
+<section class="cartao">
+  <h2>Histórico de movimentações</h2>
+  {% if produto.movimentacoes %}
+  <table class="tabela">
+    <thead><tr><th>Data</th><th>Tipo</th><th class="num">Qtd.</th><th>Responsável</th><th>Observação</th></tr></thead>
+    <tbody>
+    {% for m in produto.movimentacoes %}
+      <tr>
+        <td data-rotulo="Data">{{ m.data_hora | data_hora }}</td>
+        <td data-rotulo="Tipo"><span class="selo {{ 'selo-entrada' if m.eh_entrada else 'selo-saida' }}">{{ 'Entrada' if m.eh_entrada else 'Saída' }}</span></td>
+        <td data-rotulo="Qtd." class="num">{{ m.quantidade }}</td>
+        <td data-rotulo="Responsável">{{ m.usuario.nome }}</td>
+        <td data-rotulo="Observação">{{ m.observacao or '-' }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+    <p class="vazio">Este produto ainda não teve movimentações.</p>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block titulo %}Painel{% endblock %}
+{% block conteudo %}
+<div class="cabecalho-pagina">
+  <h1>Painel</h1>
+  <div class="acoes">
+    <a class="botao botao-primario" href="{{ url_for('movimentacoes.nova', tipo='ENTRADA') }}">+ Entrada</a>
+    <a class="botao botao-secundario" href="{{ url_for('movimentacoes.nova', tipo='SAIDA') }}">− Saída</a>
+  </div>
+</div>
+
+<section class="indicadores">
+  <div class="indicador"><span class="rotulo">Produtos</span><strong>{{ resumo.total_produtos }}</strong></div>
+  <div class="indicador"><span class="rotulo">Categorias</span><strong>{{ resumo.total_categorias }}</strong></div>
+  <div class="indicador"><span class="rotulo">Itens em estoque</span><strong>{{ resumo.total_itens }}</strong></div>
+  <div class="indicador"><span class="rotulo">Valor em estoque</span><strong>{{ resumo.valor_total | moeda }}</strong></div>
+</section>
+
+<div class="duas-colunas">
+  <section class="cartao">
+    <h2>⚠️ Estoque baixo <span class="contador">{{ resumo.estoque_baixo | length }}</span></h2>
+    {% if resumo.estoque_baixo %}
+    <table class="tabela">
+      <thead><tr><th>Produto</th><th class="num">Atual</th><th class="num">Mínimo</th><th></th></tr></thead>
+      <tbody>
+      {% for p in resumo.estoque_baixo %}
+        <tr>
+          <td data-rotulo="Produto"><a href="{{ url_for('produtos.detalhar', produto_id=p.id) }}">{{ p.nome }}</a></td>
+          <td data-rotulo="Atual" class="num {{ 'texto-perigo' if p.quantidade == 0 else 'texto-aviso' }}">{{ p.quantidade }}</td>
+          <td data-rotulo="Mínimo" class="num">{{ p.estoque_minimo }}</td>
+          <td class="acoes-col"><a class="botao botao-pequeno botao-secundario" href="{{ url_for('movimentacoes.nova', produto_id=p.id, tipo='ENTRADA') }}">Repor</a></td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+      <p class="vazio">Nenhum produto com estoque baixo. 👍</p>
+    {% endif %}
+  </section>
+
+  <section class="cartao">
+    <h2>Últimas movimentações</h2>
+    {% if resumo.ultimas_movimentacoes %}
+    <ul class="lista-movs">
+      {% for m in resumo.ultimas_movimentacoes %}
+      <li>
+        <span class="selo {{ 'selo-entrada' if m.eh_entrada else 'selo-saida' }}">{{ 'Entrada' if m.eh_entrada else 'Saída' }}</span>
+        <strong>{{ m.quantidade }}</strong> × {{ m.produto.nome }}
+        <small>{{ m.data_hora | data_hora }} · {{ m.usuario.nome }}</small>
+      </li>
+      {% endfor %}
+    </ul>
+    <a href="{{ url_for('movimentacoes.listar') }}">Ver histórico completo →</a>
+    {% else %}
+      <p class="vazio">Nenhuma movimentação registrada ainda.</p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

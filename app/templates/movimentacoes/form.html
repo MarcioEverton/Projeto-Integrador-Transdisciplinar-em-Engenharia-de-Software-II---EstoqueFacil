@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf %}
+{% block titulo %}Nova movimentação{% endblock %}
+{% block conteudo %}
+<div class="cabecalho-pagina">
+  <h1>Nova movimentação</h1>
+</div>
+<section class="cartao cartao-form">
+  <form method="post" novalidate data-validar data-form-movimentacao>
+    {{ csrf() }}
+    <fieldset class="tipo-mov">
+      <legend>Tipo *</legend>
+      <label class="opcao-tipo entrada"><input type="radio" name="tipo" value="ENTRADA" {{ 'checked' if dados.get('tipo', 'ENTRADA') != 'SAIDA' }}> ⬆ Entrada <small>(compra, devolução)</small></label>
+      <label class="opcao-tipo saida"><input type="radio" name="tipo" value="SAIDA" {{ 'checked' if dados.get('tipo') == 'SAIDA' }}> ⬇ Saída <small>(venda, perda)</small></label>
+    </fieldset>
+
+    <label for="produto_id">Produto *</label>
+    <select id="produto_id" name="produto_id" required>
+      <option value="">Selecione...</option>
+      {% for p in produtos %}
+        <option value="{{ p.id }}" data-estoque="{{ p.quantidade }}" {{ 'selected' if dados.get('produto_id') == p.id|string }}>
+          {{ p.codigo }} · {{ p.nome }} (estoque: {{ p.quantidade }})
+        </option>
+      {% endfor %}
+    </select>
+    <p class="dica" id="info-estoque" aria-live="polite"></p>
+
+    <label for="quantidade">Quantidade *</label>
+    <input type="number" id="quantidade" name="quantidade" value="{{ dados.get('quantidade', '') }}" required min="1" max="1000000" step="1">
+
+    <label for="observacao">Observação</label>
+    <input type="text" id="observacao" name="observacao" value="{{ dados.get('observacao', '') }}" maxlength="255" placeholder="Ex.: Nota fiscal 123, venda balcão...">
+
+    <div class="acoes-form">
+      <a class="botao botao-secundario" href="{{ url_for('movimentacoes.listar') }}">Cancelar</a>
+      <button type="submit" class="botao botao-primario">Registrar</button>
+    </div>
+  </form>
+</section>
+{% endblock %}

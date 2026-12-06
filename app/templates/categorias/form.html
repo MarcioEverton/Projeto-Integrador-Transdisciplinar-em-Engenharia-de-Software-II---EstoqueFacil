@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf %}
+{% set editando = categoria is not none %}
+{% block titulo %}{{ 'Editar categoria' if editando else 'Nova categoria' }}{% endblock %}
+{% block conteudo %}
+<div class="cabecalho-pagina">
+  <h1>{{ 'Editar categoria' if editando else 'Nova categoria' }}</h1>
+</div>
+<section class="cartao cartao-form">
+  <form method="post" novalidate data-validar>
+    {{ csrf() }}
+    <label for="nome">Nome *</label>
+    <input type="text" id="nome" name="nome" value="{{ dados.get('nome', '') }}" required maxlength="60" autofocus>
+    <label for="descricao">Descrição</label>
+    <input type="text" id="descricao" name="descricao" value="{{ dados.get('descricao') or '' }}" maxlength="255">
+    <div class="acoes-form">
+      <a class="botao botao-secundario" href="{{ url_for('categorias.listar') }}">Cancelar</a>
+      <button type="submit" class="botao botao-primario">Salvar</button>
+    </div>
+  </form>
+</section>
+{% endblock %}

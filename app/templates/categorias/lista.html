@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% from "_macros.html" import botao_excluir %}
+{% block titulo %}Categorias{% endblock %}
+{% block conteudo %}
+<div class="cabecalho-pagina">
+  <h1>Categorias</h1>
+  <a class="botao botao-primario" href="{{ url_for('categorias.nova') }}">+ Nova categoria</a>
+</div>
+
+<section class="cartao">
+  {% if categorias %}
+  <table class="tabela">
+    <thead><tr><th>Nome</th><th>Descrição</th><th class="num">Produtos</th><th class="acoes-col">Ações</th></tr></thead>
+    <tbody>
+    {% for c in categorias %}
+      <tr>
+        <td data-rotulo="Nome"><a href="{{ url_for('produtos.listar', categoria=c.id) }}">{{ c.nome }}</a></td>
+        <td data-rotulo="Descrição">{{ c.descricao or '-' }}</td>
+        <td data-rotulo="Produtos" class="num">{{ c.produtos | length }}</td>
+        <td class="acoes-col">
+          <a class="botao botao-secundario botao-pequeno" href="{{ url_for('categorias.editar', categoria_id=c.id) }}">Editar</a>
+          {{ botao_excluir(url_for('categorias.excluir', categoria_id=c.id), 'Excluir a categoria "' ~ c.nome ~ '"?') }}
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+    <p class="vazio">Nenhuma categoria cadastrada. <a href="{{ url_for('categorias.nova') }}">Cadastre a primeira.</a></p>
+  {% endif %}
+</section>
+{% endblock %}

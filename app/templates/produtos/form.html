@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf %}
+{% set editando = produto is not none %}
+{% block titulo %}{{ 'Editar produto' if editando else 'Novo produto' }}{% endblock %}
+{% block conteudo %}
+<div class="cabecalho-pagina">
+  <h1>{{ 'Editar produto' if editando else 'Novo produto' }}</h1>
+</div>
+<section class="cartao cartao-form">
+  <form method="post" novalidate data-validar>
+    {{ csrf() }}
+    <div class="grade-2">
+      <div>
+        <label for="codigo">Código *</label>
+        <input type="text" id="codigo" name="codigo" value="{{ dados.get('codigo', '') }}" required maxlength="30"
+               pattern="[A-Za-z0-9\-_.]+" placeholder="Ex.: BEB-001" title="Letras, números, hífen, ponto ou sublinhado, sem espaços">
+      </div>
+      <div>
+        <label for="categoria_id">Categoria *</label>
+        <select id="categoria_id" name="categoria_id" required>
+          <option value="">Selecione...</option>
+          {% for c in categorias %}
+            <option value="{{ c.id }}" {{ 'selected' if dados.get('categoria_id') == c.id|string }}>{{ c.nome }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+    <label for="nome">Nome *</label>
+    <input type="text" id="nome" name="nome" value="{{ dados.get('nome', '') }}" required maxlength="120">
+    <label for="descricao">Descrição</label>
+    <textarea id="descricao" name="descricao" rows="3">{{ dados.get('descricao') or '' }}</textarea>
+    <div class="grade-2">
+      <div>
+        <label for="preco">Preço (R$) *</label>
+        <input type="text" id="preco" name="preco" value="{{ dados.get('preco', '') }}" required inputmode="decimal"
+               placeholder="0,00" data-preco>
+      </div>
+      <div>
+        <label for="estoque_minimo">Estoque mínimo</label>
+        <input type="number" id="estoque_minimo" name="estoque_minimo" value="{{ dados.get('estoque_minimo', 0) }}" min="0" max="1000000" step="1">
+      </div>
+    </div>
+    {% if not editando %}
+      <p class="dica">A quantidade em estoque começa em zero. Depois de salvar, registre uma <strong>entrada</strong> para adicionar unidades.</p>
+    {% else %}
+      <p class="dica">Quantidade atual: <strong>{{ produto.quantidade }}</strong>. Para alterá-la, registre uma entrada ou saída.</p>
+    {% endif %}
+    <div class="acoes-form">
+      <a class="botao botao-secundario" href="{{ url_for('produtos.detalhar', produto_id=produto.id) if editando else url_for('produtos.listar') }}">Cancelar</a>
+      <button type="submit" class="botao botao-primario">Salvar</button>
+    </div>
+  </form>
+</section>
+{% endblock %}

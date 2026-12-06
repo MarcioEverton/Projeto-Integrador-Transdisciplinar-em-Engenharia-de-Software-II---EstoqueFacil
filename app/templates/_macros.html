@@ -1,0 +1,25 @@
+{% macro paginacao(p, endpoint) %}
+  {% if p.pages > 1 %}
+  <nav class="paginacao" aria-label="Paginação">
+    {% set args = request.args.to_dict() %}
+    {% if p.has_prev %}
+      {% set _ = args.update({'pagina': p.prev_num}) %}
+      <a class="botao botao-secundario" href="{{ url_for(endpoint, **args) }}">« Anterior</a>
+    {% endif %}
+    <span>Página {{ p.page }} de {{ p.pages }} ({{ p.total }} registros)</span>
+    {% if p.has_next %}
+      {% set _ = args.update({'pagina': p.next_num}) %}
+      <a class="botao botao-secundario" href="{{ url_for(endpoint, **args) }}">Próxima »</a>
+    {% endif %}
+  </nav>
+  {% endif %}
+{% endmacro %}
+
+{% macro csrf() %}<input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">{% endmacro %}
+
+{% macro botao_excluir(acao, mensagem) %}
+  <form method="post" action="{{ acao }}" class="form-inline" data-confirmar="{{ mensagem }}">
+    <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+    <button type="submit" class="botao botao-perigo botao-pequeno">Excluir</button>
+  </form>
+{% endmacro %}

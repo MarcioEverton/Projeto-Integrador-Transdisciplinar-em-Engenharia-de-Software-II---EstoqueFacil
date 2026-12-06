@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block titulo %}{{ titulo }}{% endblock %}
+{% block classe_conteudo %}centralizado{% endblock %}
+{% block conteudo %}
+<section class="cartao cartao-auth texto-centro">
+  <p class="codigo-erro">{{ codigo }}</p>
+  <h1>{{ titulo }}</h1>
+  <p>{{ mensagem }}</p>
+  <a class="botao botao-primario" href="{{ url_for('painel.inicio') }}">Voltar ao início</a>
+</section>
+{% endblock %}

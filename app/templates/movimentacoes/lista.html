@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% from "_macros.html" import paginacao as paginar %}
+{% block titulo %}Movimentações{% endblock %}
+{% block conteudo %}
+<div class="cabecalho-pagina">
+  <h1>Movimentações</h1>
+  <a class="botao botao-primario" href="{{ url_for('movimentacoes.nova') }}">+ Nova movimentação</a>
+</div>
+
+<form class="filtros cartao" method="get">
+  <select name="produto" aria-label="Produto">
+    <option value="">Todos os produtos</option>
+    {% for p in produtos %}
+      <option value="{{ p.id }}" {{ 'selected' if p.id == produto_id }}>{{ p.codigo }} · {{ p.nome }}</option>
+    {% endfor %}
+  </select>
+  <select name="tipo" aria-label="Tipo">
+    <option value="">Entradas e saídas</option>
+    <option value="ENTRADA" {{ 'selected' if tipo == 'ENTRADA' }}>Somente entradas</option>
+    <option value="SAIDA" {{ 'selected' if tipo == 'SAIDA' }}>Somente saídas</option>
+  </select>
+  <button type="submit" class="botao botao-secundario">Filtrar</button>
+  {% if produto_id or tipo %}<a href="{{ url_for('movimentacoes.listar') }}">Limpar</a>{% endif %}
+</form>
+
+<section class="cartao">
+  {% if paginacao.items %}
+  <table class="tabela">
+    <thead><tr><th>Data</th><th>Tipo</th><th>Produto</th><th class="num">Qtd.</th><th>Responsável</th><th>Observação</th></tr></thead>
+    <tbody>
+    {% for m in paginacao.items %}
+      <tr>
+        <td data-rotulo="Data">{{ m.data_hora | data_hora }}</td>
+        <td data-rotulo="Tipo"><span class="selo {{ 'selo-entrada' if m.eh_entrada else 'selo-saida' }}">{{ 'Entrada' if m.eh_entrada else 'Saída' }}</span></td>
+        <td data-rotulo="Produto"><a href="{{ url_for('produtos.detalhar', produto_id=m.produto.id) }}">{{ m.produto.nome }}</a></td>
+        <td data-rotulo="Qtd." class="num">{{ m.quantidade }}</td>
+        <td data-rotulo="Responsável">{{ m.usuario.nome }}</td>
+        <td data-rotulo="Observação">{{ m.observacao or '-' }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {{ paginar(paginacao, 'movimentacoes.listar') }}
+  {% else %}
+    <p class="vazio">Nenhuma movimentação encontrada.</p>
+  {% endif %}
+</section>
+{% endblock %}
